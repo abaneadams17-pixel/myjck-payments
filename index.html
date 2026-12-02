@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b5d"><link rel="manifest" href="manifest.webmanifest">
+<title>EAZIPAY MANAGER | MyJCK</title>
+<style>
+:root{--navy:#123b5d;--blue:#176b9b;--bg:#f3f6f9;--ink:#182633;--muted:#647484;--line:#dce4eb;--white:#fff;--green:#137547;--red:#a52d2d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:white;padding:18px max(16px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:20px;margin:0}header small{opacity:.8}.wrap{max-width:1100px;margin:auto;padding:18px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+button,.btn{border:0;border-radius:9px;padding:11px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#e4edf4;color:var(--navy)}button.danger{background:var(--red)}button:disabled{opacity:.5}
+nav button.active{background:var(--navy);color:white}.panel,.stat{background:white;border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.stat span{color:var(--muted);font-size:13px}.stat strong{display:block;font-size:25px;margin-top:5px}
+h2{font-size:19px;margin:0 0 14px}h3{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:13px;font-weight:650;margin:0 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd6df;border-radius:8px;background:white;font:inherit;color:var(--ink);margin-bottom:12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.muted{color:var(--muted)}.notice{padding:10px 12px;border-radius:8px;background:#fff7df;color:#664c00;margin-bottom:14px;font-size:13px}
+.success{color:var(--green)}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted)}
+.tablewrap{overflow:auto}.right{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.pill{font-size:12px;padding:4px 8px;border-radius:20px;background:#e7f1f7;color:var(--navy)}
+#login{max-width:430px;margin:7vh auto}.brand{font-weight:800;letter-spacing:.3px}.empty{text-align:center;padding:25px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.wrap{padding:12px}nav button{flex:1}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}.wrap{padding:0}.panel{border:0}.receipt{max-width:700px;margin:auto}}
+</style></head>
+<body>
+<header><div><h1>EAZIPAY MANAGER</h1><small>MyJCK · SRC Dues Payment Management</small></div><div id="status">● Offline-ready</div></header>
+<main class="wrap">
+<section id="setup" class="panel hidden">
+<h2>Set up your Admin account</h2><p class="muted">Create a password to protect payment records on this device.</p>
+<label>New Admin password</label><input id="newpass" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+<label>Confirm password</label><input id="confpass" type="password" minlength="8" autocomplete="new-password">
+<button id="setupBtn">Create Admin account</button><p id="setupMsg" class="muted"></p>
+</section>
+<section id="login" class="panel hidden">
+<h2>Admin Login</h2><label>Admin password</label><input id="pass" type="password" autocomplete="current-password">
+<button id="loginBtn">Unlock EAZIPAY MANAGER</button><p id="loginMsg" class="muted"></p>
+</section>
+<section id="app" class="hidden">
+<div class="right no-print" style="margin-bottom:12px"><span class="pill">Admin access</span><button class="secondary" id="lockBtn">Lock / Log out</button></div>
+<nav class="no-print">
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="entry">Enter Payment</button><button data-tab="records">Payment Records</button><button data-tab="reports">Reports & Backup</button><button data-tab="settings">Admin Settings</button>
+</nav>
+<section id="dashboard" class="tab">
+<div class="notice">Mobile money transactions are recorded manually in this version. Live MTN, Telecel and AirtelTigo payment collection/verification requires provider integration and an internet connection.</div>
+<div class="grid">
+<div class="stat"><span>Total collected</span><strong id="total">GH₵0.00</strong></div>
+<div class="stat"><span>Payments recorded</span><strong id="count">0</strong></div>
+<div class="stat"><span>Year 1 collected</span><strong id="y1">GH₵0.00</strong></div>
+<div class="stat"><span>Year 2 collected</span><strong id="y2">GH₵0.00</strong></div>
+<div class="stat"><span>Year 3 collected</span><strong id="y3">GH₵0.00</strong></div>
+<div class="stat"><span>Year 4 collected</span><strong id="y4">GH₵0.00</strong></div>
+</div>
+<div class="panel"><h2>Recent payments</h2><div id="recent"></div></div>
+</section>
+<section id="entry" class="tab hidden">
+<div class="panel"><h2>Record a Payment</h2>
+<form id="paymentForm">
+<div class="row"><div><label>Student / Payer full name *</label><input required id="student" autocomplete="name"></div><div><label>Student ID / Index number *</label><input required id="studentid"></div></div>
+<div class="row"><div><label>Year level *</label><select id="year" required><option value="">Select year</option><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option></select></div><div><label>Payment category</label><input value="SRC Dues" id="category" readonly></div></div>
+<div class="row"><div><label>Amount (GHS) *</label><input required id="amount" type="number" min="0.01" step="0.01" placeholder="0.00"></div><div><label>Payment method *</label><select id="method" required><option value="">Select method</option><option>MTN Mobile Money</option><option>Telecel Cash</option><option>AirtelTigo Money</option><option>Cash</option><option>Bank Transfer</option><option>Other</option></select></div></div>
+<div class="row"><div><label>Payment date *</label><input id="date" type="date" required></div><div><label>Transaction reference</label><input id="reference" placeholder="MoMo / bank reference"></div></div>
+<label>Notes (optional)</label><textarea id="notes" rows="2"></textarea>
+<button type="submit">Save Payment & Generate Receipt</button>
+</form><p id="entryMsg" class="muted"></p></div>
+</section>
+<section id="records" class="tab hidden">
+<div class="panel"><h2>Payment Records</h2>
+<div class="row"><div><label>Search</label><input id="search" placeholder="Name, ID, receipt or reference"></div><div><label>Filter by year</label><select id="filterYear"><option value="">All years</option><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option></select></div></div>
+<div class="tablewrap" id="recordsTable"></div></div>
+</section>
+<section id="reports" class="tab hidden">
+<div class="panel"><h2>Reports & Backup</h2><p class="muted">Export records for spreadsheet use or create a backup before changing devices.</p>
+<div class="right"><button id="csvBtn">Export CSV</button><button id="backupBtn" class="secondary">Download Backup</button><label class="btn secondary" for="restoreFile">Restore Backup</label><input id="restoreFile" class="hidden" type="file" accept="application/json"></div>
+<div id="reportSummary" style="margin-top:18px"></div></div>
+</section>
+<section id="settings" class="tab hidden">
+<div class="panel"><h2>Admin Settings</h2><label>New password</label><input id="changePass" type="password" minlength="8" placeholder="At least 8 characters"><label>Confirm new password</label><input id="changePass2" type="password" minlength="8"><button id="changePassBtn">Change Admin Password</button><p id="settingsMsg" class="muted"></p></div>
+<div class="panel"><h3>Data & privacy</h3><p class="muted">Payment records are stored locally in this browser on this device. They are not automatically synced to another phone or computer. Clearing browser/app data or uninstalling may erase records. Download backups regularly and keep them securely.</p><button class="danger" id="clearBtn">Delete all payment records</button></div>
+</section>
+</section>
+<section id="receiptArea" class="hidden"></section>
+</main><footer>MyJCK · EAZIPAY MANAGER · Offline-first local records</footer>
+<script>
+const $=id=>document.getElementById(id), money=n=>'GH₵'+Number(n||0).toFixed(2);
+let db, records=[], idle;
+const req=indexedDB.open('EaziPayManagerDB',1);
+req.onupgradeneeded=e=>{db=e.target.result;db.createObjectStore('payments',{keyPath:'id'});db.createObjectStore('settings',{keyPath:'key'});};
+req.onsuccess=async e=>{db=e.target.result;await boot()};
+req.onerror=()=>alert('Could not open local database. Please use a modern browser.');
+function store(name,mode='readonly'){return db.transaction(name,mode).objectStore(name)}
+function getSetting(key){return new Promise(res=>{let r=store('settings').get(key);r.onsuccess=()=>res(r.result?.value)})}
+function setSetting(key,value){return new Promise(res=>{let r=store('settings','readwrite').put({key,value});r.onsuccess=()=>res()})}
+function allPayments(){return new Promise(res=>{let r=store('payments').getAll();r.onsuccess=()=>res(r.result||[])})}
+function savePayment(p){return new Promise((res,rej)=>{let r=store('payments','readwrite').put(p);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+async function boot(){ $('date').value=new Date().toISOString().slice(0,10);const hash=await getSetting('adminHash');if(!hash){$('setup').classList.remove('hidden')}else{$('login').classList.remove('hidden')} }
+async function hashPass(p){const data=new TextEncoder().encode(p);const digest=await crypto.subtle.digest('SHA-256',data);return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('setupBtn').onclick=async()=>{let a=$('newpass').value,b=$('confpass').value;if(a.length<8){$('setupMsg').textContent='Use at least 8 characters.';return}if(a!==b){$('setupMsg').textContent='Passwords do not match.';return}await setSetting('adminHash',await hashPass(a));$('setup').classList.add('hidden');$('login').classList.remove('hidden');$('setupMsg').textContent=''};
+$('loginBtn').onclick=async()=>{if(await hashPass($('pass').value)===await getSetting('adminHash')){ $('login').classList.add('hidden');$('app').classList.remove('hidden');$('pass').value='';await refresh();startIdle()}else $('loginMsg').textContent='Incorrect password.'};
+function startIdle(){clearTimeout(idle);idle=setTimeout(lock,5*60*1000)}
+['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{if(!$('app').classList.contains('hidden'))startIdle()},{passive:true}));
+function lock(){$('app').classList.add('hidden');$('login').classList.remove('hidden');$('pass').value='';clearTimeout(idle)}
+$('lockBtn').onclick=lock;
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');if(b.dataset.tab==='records')renderRecords();if(b.dataset.tab==='reports')renderReport()});
+$('paymentForm').onsubmit=async e=>{e.preventDefault();let p={id:crypto.randomUUID(),receipt:'MYJCK-'+Date.now().toString().slice(-9),student:$('student').value.trim(),studentid:$('studentid').value.trim(),year:$('year').value,category:'SRC Dues',amount:Number($('amount').value),method:$('method').value,date:$('date').value,reference:$('reference').value.trim(),notes:$('notes').value.trim(),created:new Date().toISOString(),status:'Recorded'};
+if(!p.student||!p.studentid||!p.year||!p.method||!(p.amount>0)){return}
+await savePayment(p);records=await allPayments();$('paymentForm').reset();$('date').value=new Date().toISOString().slice(0,10);$('entryMsg').textContent='Payment saved. Receipt '+p.receipt+' generated.';showReceipt(p);await refresh()};
+function showReceipt(p){$('receiptArea').classList.remove('hidden');$('app').classList.add('hidden');$('receiptArea').innerHTML=`<div class="panel receipt"><div style="text-align:center;border-bottom:2px solid #123b5d;padding-bottom:12px"><h1>MyJCK</h1><h2>OFFICIAL PAYMENT RECEIPT</h2><p>SRC Dues</p></div><p><b>Receipt No:</b> ${esc(p.receipt)}<br><b>Date:</b> ${esc(p.date)}</p><hr><p><b>Student / Payer:</b> ${esc(p.student)}<br><b>Student ID:</b> ${esc(p.studentid)}<br><b>Year Level:</b> ${esc(p.year)}<br><b>Category:</b> ${esc(p.category)}</p><hr><p><b>Amount Paid:</b> <span style="font-size:24px">${money(p.amount)}</span><br><b>Payment Method:</b> ${esc(p.method)}<br><b>Transaction Reference:</b> ${esc(p.reference||'N/A')}<br><b>Status:</b> ${esc(p.status)}</p><p style="margin-top:35px">_________________________<br>Authorised Signature</p><p style="text-align:center;color:#647484">Thank you. Please keep this receipt for your records.</p></div><div class="right no-print"><button onclick="window.print()">Print / Save as PDF</button><button class="secondary" id="backBtn">Back to app</button></div>`;$('backBtn').onclick=()=>{$('receiptArea').classList.add('hidden');$('app').classList.remove('hidden');refresh()}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function refresh(){records=await allPayments();let total=records.reduce((a,p)=>a+p.amount,0);$('total').textContent=money(total);$('count').textContent=records.length;for(let n=1;n<=4;n++)$('y'+n).textContent=money(records.filter(p=>p.year==='Year '+n).reduce((a,p)=>a+p.amount,0));let latest=[...records].sort((a,b)=>b.created.localeCompare(a.created)).slice(0,5);$('recent').innerHTML=latest.length?tableHTML(latest):'<div class="empty">No payments recorded yet.</div>'}
+function tableHTML(list){return `<div class="tablewrap"><table><thead><tr><th>Receipt</th><th>Student</th><th>Year</th><th>Amount</th><th>Date</th><th></th></tr></thead><tbody>${list.map(p=>`<tr><td>${esc(p.receipt)}</td><td>${esc(p.student)}<br><span class="muted">${esc(p.studentid)}</span></td><td>${esc(p.year)}</td><td>${money(p.amount)}</td><td>${esc(p.date)}</td><td><button class="secondary" onclick="receiptById('${p.id}')">Receipt</button></td></tr>`).join('')}</tbody></table></div>`}
+window.receiptById=async id=>{let p=records.find(x=>x.id===id)|| (await allPayments()).find(x=>x.id===id);if(p)showReceipt(p)};
+function renderRecords(){let q=$('search').value.toLowerCase(),y=$('filterYear').value;let list=records.filter(p=>(!y||p.year===y)&&[p.student,p.studentid,p.receipt,p.reference].join(' ').toLowerCase().includes(q)).sort((a,b)=>b.created.localeCompare(a.created));$('recordsTable').innerHTML=list.length?tableHTML(list):'<div class="empty">No matching payment records.</div>'}
+$('search').oninput=renderRecords;$('filterYear').onchange=renderRecords;
+function renderReport(){let total=records.reduce((a,p)=>a+p.amount,0);$('reportSummary').innerHTML=`<h3>All-time summary</h3><p>Total collected: <b>${money(total)}</b><br>Payments: <b>${records.length}</b></p>`+['Year 1','Year 2','Year 3','Year 4'].map(y=>`<p>${y}: ${money(records.filter(p=>p.year===y).reduce((a,p)=>a+p.amount,0))}</p>`).join('')}
+function download(name,content,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('csvBtn').onclick=()=>{let cols=['receipt','date','student','studentid','year','category','amount','method','reference','status','notes'];let csv=[cols.join(','),...records.map(p=>cols.map(k=>'"'+String(p[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');download('MyJCK-payment-records.csv',csv,'text/csv')};
+$('backupBtn').onclick=()=>download('EaziPay-MyJCK-backup.json',JSON.stringify({institution:'MyJCK',exported:new Date().toISOString(),payments:records},null,2),'application/json');
+$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.payments))throw Error('Invalid backup');if(!confirm(`Import ${data.payments.length} payment records? Existing records with matching IDs will be replaced.`))return;for(const p of data.payments){if(p.id&&p.receipt&&Number(p.amount)>0)await savePayment(p)}await refresh();alert('Backup imported.')}catch(err){alert('Could not restore: '+err.message)}e.target.value=''};
+$('changePassBtn').onclick=async()=>{let a=$('changePass').value,b=$('changePass2').value;if(a.length<8||a!==b){$('settingsMsg').textContent='Passwords must match and contain at least 8 characters.';return}await setSetting('adminHash',await hashPass(a));$('changePass').value=$('changePass2').value='';$('settingsMsg').textContent='Admin password updated.'};
+$('clearBtn').onclick=async()=>{if(!confirm('Permanently delete ALL payment records from this device? Download a backup first.'))return;if(!confirm('This cannot be undone. Continue?'))return;await new Promise(res=>{let r=store('payments','readwrite').clear();r.onsuccess=res});await refresh();renderRecords();alert('All payment records deleted.')};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
